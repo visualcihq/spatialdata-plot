@@ -33,9 +33,7 @@ from spatialdata_plot.pl.render_params import (
     _FontWeight,
 )
 
-_GROUPS_IGNORED_WARNING = (
-    "Parameter 'groups' is ignored unless 'color' names a column (it does not apply to outline-only coloring)."
-)
+_GROUPS_IGNORED_WARNING = "Parameter 'groups' is ignored when 'color' is a literal color, not a column name."
 
 
 def _check_obs_var_shadow(
@@ -74,10 +72,9 @@ def _gate_palette_and_groups(
     element_params: dict[str, Any],
     param_dict: dict[str, Any],
 ) -> None:
-    """Keep palette when a fill or outline column is present; groups only with a fill column, else warn."""
+    """Set palette/groups on element_params only when col_for_color is present, else warn."""
     has_col = element_params.get("col_for_color") is not None
-    has_outline_col = element_params.get("col_for_outline_color") is not None
-    element_params["palette"] = param_dict["palette"] if has_col or has_outline_col else None
+    element_params["palette"] = param_dict["palette"] if has_col else None
     if not has_col and param_dict["groups"] is not None:
         logger.warning(_GROUPS_IGNORED_WARNING)
     element_params["groups"] = param_dict["groups"] if has_col else None
